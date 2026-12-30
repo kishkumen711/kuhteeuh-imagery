@@ -8,7 +8,46 @@ import { FALLBACK_FEATURED, STORAGE_KEY } from './featured-gallery.js';
 
 const DEMO_PASSCODES = new Set(['katja', 'kuhteeuh']);
 
-function buildSlotCard(item, idx, onVenueChange, onToggleDir, onUpload) {
+function buildSlotHeader(item) {
+  const topRow = document.createElement('div');
+  topRow.className = 'flex items-center justify-between';
+  const title = document.createElement('span');
+  title.className = 'section-heading font-semibold uppercase tracking-[0.18em] text-[10px]';
+  title.textContent = `featured image 0${item.id}`;
+  const sizeBadge = document.createElement('span');
+  sizeBadge.className = 'section-eyebrow text-[10px] font-mono';
+  sizeBadge.textContent = `${item.width}px`;
+  topRow.appendChild(title);
+  topRow.appendChild(sizeBadge);
+  return topRow;
+}
+
+function buildSlotActions(item, idx, callbacks) {
+  const actions = document.createElement('div');
+  actions.className = 'flex items-center justify-between gap-2 pt-1';
+
+  const uploadLabel = document.createElement('label');
+  uploadLabel.className = 'btn-outline px-2.5 py-1 rounded border text-[10px] uppercase tracking-[0.16em] cursor-pointer hover:opacity-80';
+  uploadLabel.textContent = 'upload photo';
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*';
+  fileInput.className = 'hidden';
+  fileInput.addEventListener('change', (e) => callbacks.onUpload(idx, e.target.files?.[0]));
+  uploadLabel.appendChild(fileInput);
+
+  const dirBtn = document.createElement('button');
+  dirBtn.type = 'button';
+  dirBtn.className = 'admin-slot-dir px-2 py-1 rounded border text-[10px] uppercase tracking-[0.14em] cursor-pointer';
+  dirBtn.textContent = `rot: ${item.dir.toUpperCase()}`;
+  dirBtn.addEventListener('click', () => callbacks.onToggleDir(idx));
+
+  actions.appendChild(uploadLabel);
+  actions.appendChild(dirBtn);
+  return actions;
+}
+
+function buildSlotCard(item, idx, callbacks) {
   const card = document.createElement('div');
   card.className = 'admin-slot-card p-3.5 rounded border flex gap-3 items-start';
 
@@ -23,158 +62,140 @@ function buildSlotCard(item, idx, onVenueChange, onToggleDir, onUpload) {
   const body = document.createElement('div');
   body.className = 'flex-1 space-y-2 text-xs font-clean';
 
-  const topRow = document.createElement('div');
-  topRow.className = 'flex items-center justify-between';
-  const title = document.createElement('span');
-  title.className = 'section-heading font-semibold uppercase tracking-[0.18em] text-[10px]';
-  title.textContent = `featured image 0${item.id}`;
-  const sizeBadge = document.createElement('span');
-  sizeBadge.className = 'section-eyebrow text-[10px] font-mono';
-  sizeBadge.textContent = `${item.width}px`;
-  topRow.appendChild(title);
-  topRow.appendChild(sizeBadge);
-
   const venueInput = document.createElement('input');
   venueInput.type = 'text';
   venueInput.value = item.venue;
   venueInput.placeholder = 'venue / caption';
   venueInput.className = 'editorial-input py-1 text-xs';
-  venueInput.addEventListener('input', (e) => onVenueChange(idx, e.target.value));
+  venueInput.addEventListener('input', (e) => callbacks.onVenueChange(idx, e.target.value));
 
-  const actions = document.createElement('div');
-  actions.className = 'flex items-center justify-between gap-2 pt-1';
-
-  const uploadLabel = document.createElement('label');
-  uploadLabel.className = 'btn-outline px-2.5 py-1 rounded border text-[10px] uppercase tracking-[0.16em] cursor-pointer hover:opacity-80';
-  uploadLabel.textContent = 'upload photo';
-  const fileInput = document.createElement('input');
-  fileInput.type = 'file';
-  fileInput.accept = 'image/*';
-  fileInput.className = 'hidden';
-  fileInput.addEventListener('change', (e) => onUpload(idx, e.target.files?.[0]));
-  uploadLabel.appendChild(fileInput);
-
-  const dirBtn = document.createElement('button');
-  dirBtn.type = 'button';
-  dirBtn.className = 'admin-slot-dir px-2 py-1 rounded border text-[10px] uppercase tracking-[0.14em] cursor-pointer';
-  dirBtn.textContent = `rot: ${item.dir.toUpperCase()}`;
-  dirBtn.addEventListener('click', () => onToggleDir(idx));
-
-  actions.appendChild(uploadLabel);
-  actions.appendChild(dirBtn);
-  body.appendChild(topRow);
+  body.appendChild(buildSlotHeader(item));
   body.appendChild(venueInput);
-  body.appendChild(actions);
+  body.appendChild(buildSlotActions(item, idx, callbacks));
 
   card.appendChild(thumbWrap);
   card.appendChild(body);
   return card;
 }
 
-export function initAdminPortal(galleryApi) {
-  const modal = document.getElementById('adminPortalModal');
-  const authView = document.getElementById('adminAuthView');
-  const editorView = document.getElementById('adminEditorView');
-  const footerBar = document.getElementById('adminFooterBar');
-  const slotsGrid = document.getElementById('adminSlotsGrid');
-  const heartTrigger = document.getElementById('adminHeartTrigger');
-  const closeBtn = document.getElementById('closeAdminBtn');
-  const passInput = document.getElementById('adminPassInput');
-  const unlockBtn = document.getElementById('adminUnlockBtn');
-  const demoBtn = document.getElementById('adminDemoBtn');
-  const authErr = document.getElementById('adminAuthErr');
-  const saveBtn = document.getElementById('adminSaveBtn');
-  const resetBtn = document.getElementById('adminResetBtn');
-  const saveStatus = document.getElementById('adminSaveStatus');
+function queryPortalDom() {
+  return {
+    modal: document.getElementById('adminPortalModal'),
+    authView: document.getElementById('adminAuthView'),
+    editorView: document.getElementById('adminEditorView'),
+    footerBar: document.getElementById('adminFooterBar'),
+    slotsGrid: document.getElementById('adminSlotsGrid'),
+    heartTrigger: document.getElementById('adminHeartTrigger'),
+    closeBtn: document.getElementById('closeAdminBtn'),
+    passInput: document.getElementById('adminPassInput'),
+    unlockBtn: document.getElementById('adminUnlockBtn'),
+    demoBtn: document.getElementById('adminDemoBtn'),
+    authErr: document.getElementById('adminAuthErr'),
+    saveBtn: document.getElementById('adminSaveBtn'),
+    resetBtn: document.getElementById('adminResetBtn'),
+    saveStatus: document.getElementById('adminSaveStatus')
+  };
+}
 
-  if (!modal || !heartTrigger || !galleryApi) {
+function persistDraft(draft) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage quota or privacy mode restrictions
+  }
+}
+
+function clearStoredDraft() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+function bindAuthEvents(dom, state, showEditor) {
+  dom.heartTrigger.addEventListener('click', () => {
+    dom.modal.classList.remove('hidden');
+    dom.saveStatus.textContent = '';
+    if (state.unlocked) {
+      showEditor();
+    }
+  });
+
+  dom.closeBtn.addEventListener('click', () => dom.modal.classList.add('hidden'));
+  dom.demoBtn.addEventListener('click', showEditor);
+
+  dom.unlockBtn.addEventListener('click', () => {
+    const val = (dom.passInput.value || '').trim().toLowerCase();
+    if (DEMO_PASSCODES.has(val)) {
+      dom.authErr.textContent = '';
+      showEditor();
+    } else {
+      dom.authErr.textContent = 'Invalid passcode (demo passcode: katja)';
+    }
+  });
+}
+
+export function initAdminPortal(galleryApi) {
+  const dom = queryPortalDom();
+  if (!dom.modal || !dom.heartTrigger || !galleryApi) {
     return null;
   }
 
-  let unlocked = false;
-  let draft = [];
+  const state = { unlocked: false, draft: [] };
+
+  const callbacks = {
+    onVenueChange(idx, val) {
+      state.draft[idx].venue = val;
+    },
+    onToggleDir(idx) {
+      state.draft[idx].dir = state.draft[idx].dir === 'cw' ? 'ccw' : 'cw';
+      renderSlots();
+    },
+    onUpload(idx, file) {
+      if (!file) {
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.draft[idx].img = String(reader.result);
+        renderSlots();
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   function renderSlots() {
-    slotsGrid.replaceChildren();
-    draft.forEach((item, idx) => {
-      const card = buildSlotCard(
-        item,
-        idx,
-        (i, val) => {
-          draft[i].venue = val;
-        },
-        (i) => {
-          draft[i].dir = draft[i].dir === 'cw' ? 'ccw' : 'cw';
-          renderSlots();
-        },
-        (i, file) => {
-          if (!file) {
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = () => {
-            draft[i].img = String(reader.result);
-            renderSlots();
-          };
-          reader.readAsDataURL(file);
-        }
-      );
-      slotsGrid.appendChild(card);
+    dom.slotsGrid.replaceChildren();
+    state.draft.forEach((item, idx) => {
+      dom.slotsGrid.appendChild(buildSlotCard(item, idx, callbacks));
     });
   }
 
   function showEditor() {
-    unlocked = true;
-    draft = galleryApi.getItems();
-    authView.classList.add('hidden');
-    editorView.classList.remove('hidden');
-    footerBar.classList.remove('hidden');
+    state.unlocked = true;
+    state.draft = galleryApi.getItems();
+    dom.authView.classList.add('hidden');
+    dom.editorView.classList.remove('hidden');
+    dom.footerBar.classList.remove('hidden');
     renderSlots();
   }
 
-  heartTrigger.addEventListener('click', () => {
-    modal.classList.remove('hidden');
-    saveStatus.textContent = '';
-    if (unlocked) {
-      showEditor();
-    }
+  bindAuthEvents(dom, state, showEditor);
+
+  dom.saveBtn.addEventListener('click', () => {
+    galleryApi.setItems(state.draft);
+    persistDraft(state.draft);
+    dom.saveStatus.textContent = '✓ Published live to Featured Images';
   });
 
-  closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
-
-  unlockBtn.addEventListener('click', () => {
-    const val = (passInput.value || '').trim().toLowerCase();
-    if (DEMO_PASSCODES.has(val)) {
-      authErr.textContent = '';
-      showEditor();
-    } else {
-      authErr.textContent = 'Invalid passcode (demo passcode: katja)';
-    }
-  });
-
-  demoBtn.addEventListener('click', showEditor);
-
-  saveBtn.addEventListener('click', () => {
-    galleryApi.setItems(draft);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
-    } catch {
-      // Ignore storage quota / privacy mode restrictions
-    }
-    saveStatus.textContent = '✓ Published live to Featured Images';
-  });
-
-  resetBtn.addEventListener('click', () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage restrictions
-    }
+  dom.resetBtn.addEventListener('click', () => {
+    clearStoredDraft();
     const defaults = FALLBACK_FEATURED.map((item) => ({ ...item }));
-    draft = defaults.map((item) => ({ ...item }));
+    state.draft = defaults.map((item) => ({ ...item }));
     galleryApi.setItems(defaults);
     renderSlots();
-    saveStatus.textContent = 'Reset to defaults';
+    dom.saveStatus.textContent = 'Reset to defaults';
   });
 
   return { showEditor };

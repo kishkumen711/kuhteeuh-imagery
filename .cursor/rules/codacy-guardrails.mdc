@@ -1,0 +1,10 @@
+---
+description: Enforce Kuhteeuh Imagery architecture and Codacy guardrails across all edits
+alwaysApply: true
+---
+
+Follow the universal AI coding agent protocol in `AGENTS.md` for all work in `kuhteeuh-imagery`:
+
+- Obey directory layout, lowercase kebab-case naming, and WebP `<= 300 KB` image caps.
+- Satisfy Codacy engines: ESLint 9 (functions `<= 75` lines, complexity `<= 12`, `const`/`let`, `===`, curly braces), Stylelint, Opengrep/XSS (zero `innerHTML`/`eval`/`var`), Lizard (file complexity `<= 20`, `0%` duplication), and Checkov (`permissions: contents: read` on workflows).
+- Run `node scripts/lint-architecture.mjs` and `node scripts/test-site.mjs` after every edit and confirm zero errors before finishing.

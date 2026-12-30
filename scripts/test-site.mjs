@@ -8,23 +8,80 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+process.chdir(ROOT);
 
-// Minimal virtual DOM supporting element tree creation, classList, dataset, style & events
-function createNode(tag = 'div', id = '') {
-  const listeners = {};
-  const attrs = {};
-  const styles = {
+function createClassList(classSet) {
+  return {
+    add(c) {
+      classSet.add(c);
+    },
+    remove(c) {
+      classSet.delete(c);
+    },
+    toggle(c, force) {
+      if (force === undefined) {
+        if (classSet.has(c)) {
+          classSet.delete(c);
+        } else {
+          classSet.add(c);
+        }
+      } else if (force) {
+        classSet.add(c);
+      } else {
+        classSet.delete(c);
+      }
+    },
+    contains(c) {
+      return classSet.has(c);
+    }
+  };
+}
+
+function createStyleStore() {
+  return {
     _props: {},
     setProperty(k, v) {
       this._props[k] = String(v);
     }
   };
+}
+
+function matches(node, sel) {
+  if (sel.startsWith('.')) {
+    return node.classList.contains(sel.slice(1));
+  }
+  const attrMatch = sel.match(/^\[data-([a-z-]+)="([^"]+)"\]$/);
+  if (attrMatch) {
+    const key = attrMatch[1].replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+    return node.dataset[key] === attrMatch[2];
+  }
+  return false;
+}
+
+function queryAllDescendants(root, sel) {
+  const out = [];
+  function walk(n) {
+    for (const ch of n.children) {
+      if (matches(ch, sel)) {
+        out.push(ch);
+      }
+      walk(ch);
+    }
+  }
+  walk(root);
+  return out;
+}
+
+function createNode(tag = 'div', id = '') {
+  const listeners = new Map();
+  const attrs = new Map();
   const classSet = new Set();
+
   const node = {
     tagName: tag.toUpperCase(),
     id,
     dataset: {},
-    style: styles,
+    style: createStyleStore(),
     children: [],
     textContent: '',
     value: '',
@@ -42,41 +99,11 @@ function createNode(tag = 'div', id = '') {
     },
     set className(val) {
       classSet.clear();
-      String(val)
-        .split(/\s+/)
-        .filter(Boolean)
-        .forEach((c) => classSet.add(c));
+      String(val).split(/\s+/).filter(Boolean).forEach((c) => classSet.add(c));
     },
-    classList: {
-      add(c) {
-        classSet.add(c);
-      },
-      remove(c) {
-        classSet.delete(c);
-      },
-      toggle(c, force) {
-        if (force === undefined) {
-          if (classSet.has(c)) {
-            classSet.delete(c);
-          } else {
-            classSet.add(c);
-          }
-        } else if (force) {
-          classSet.add(c);
-        } else {
-          classSet.delete(c);
-        }
-      },
-      contains(c) {
-        return classSet.has(c);
-      }
-    },
-    setAttribute(k, v) {
-      attrs[k] = String(v);
-    },
-    getAttribute(k) {
-      return attrs[k];
-    },
+    classList: createClassList(classSet),
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k),
     appendChild(child) {
       node.children.push(child);
       return child;
@@ -85,198 +112,167 @@ function createNode(tag = 'div', id = '') {
       node.children = [...next];
     },
     addEventListener(ev, fn) {
-      if (!listeners[ev]) {
-        listeners[ev] = [];
-      }
-      listeners[ev].push(fn);
+      const list = listeners.get(ev) || [];
+      list.push(fn);
+      listeners.set(ev, list);
     },
     dispatch(ev, extra = {}) {
-      for (const fn of listeners[ev] || []) {
-        fn({ target: node, preventDefault() {}, ...extra });
+      const eventObj = {
+        target: node,
+        defaultPrevented: false,
+        preventDefault() {
+          eventObj.defaultPrevented = true;
+        },
+        ...extra
+      };
+      for (const fn of listeners.get(ev) || []) {
+        fn(eventObj);
       }
+      return eventObj;
     },
-    getBoundingClientRect() {
-      return { top: 200, width: 1200, height: 1120 };
-    },
+    getBoundingClientRect: () => ({ top: 200, width: 1200, height: 1120 }),
     reset() {
       node._wasReset = true;
     },
-    querySelectorAll(sel) {
-      const out = [];
-      function walk(n) {
-        for (const ch of n.children) {
-          if (matches(ch, sel)) {
-            out.push(ch);
-          }
-          walk(ch);
-        }
-      }
-      walk(node);
-      return out;
-    },
-    querySelector(sel) {
-      return node.querySelectorAll(sel)[0] || null;
-    }
+    querySelectorAll: (sel) => queryAllDescendants(node, sel),
+    querySelector: (sel) => queryAllDescendants(node, sel)[0] || null
   };
   return node;
 }
 
-function matches(node, sel) {
-  if (sel.startsWith('.')) {
-    return node.classList.contains(sel.slice(1));
+function readFixtureJson(relUrl) {
+  if (relUrl === 'data/featured-images.json') {
+    return JSON.parse(fs.readFileSync('data/featured-images.json', 'utf8'));
   }
-  const attrMatch = sel.match(/^\[data-([a-z-]+)="([^"]+)"\]$/);
-  if (attrMatch) {
-    const key = attrMatch[1].replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
-    return node.dataset[key] === attrMatch[2];
+  if (relUrl === 'data/reviews.json') {
+    return JSON.parse(fs.readFileSync('data/reviews.json', 'utf8'));
   }
-  return false;
+  throw new Error(`Unexpected fixture URL: ${relUrl}`);
 }
 
-const idList = [
-  'siteLoader', 'loaderCount', 'menuOverlay', 'openMenuBtn', 'closeMenuBtn',
-  'featuredStage', 'adminPortalModal', 'adminAuthView', 'adminEditorView',
-  'adminFooterBar', 'adminSlotsGrid', 'adminHeartTrigger', 'closeAdminBtn',
-  'adminPassInput', 'adminUnlockBtn', 'adminDemoBtn', 'adminAuthErr',
-  'adminSaveBtn', 'adminResetBtn', 'adminSaveStatus',
-  'reviewDeck', 'igGrid', 'igBtnRecent', 'igBtnTop', 'inquiryForm', 'formStatus'
-];
-const elementsById = new Map(idList.map((id) => [id, createNode('div', id)]));
-for (const hiddenId of ['menuOverlay', 'adminPortalModal', 'adminEditorView', 'adminFooterBar']) {
-  elementsById.get(hiddenId).classList.add('hidden');
-}
-
-const store = {};
-globalThis.localStorage = {
-  getItem: (k) => (k in store ? store[k] : null),
-  setItem: (k, v) => {
-    store[k] = String(v);
-  },
-  removeItem: (k) => {
-    delete store[k];
+function setupVirtualDom() {
+  const idList = [
+    'siteLoader', 'loaderCount', 'menuOverlay', 'openMenuBtn', 'closeMenuBtn',
+    'featuredStage', 'adminPortalModal', 'adminAuthView', 'adminEditorView',
+    'adminFooterBar', 'adminSlotsGrid', 'adminHeartTrigger', 'closeAdminBtn',
+    'adminPassInput', 'adminUnlockBtn', 'adminDemoBtn', 'adminAuthErr',
+    'adminSaveBtn', 'adminResetBtn', 'adminSaveStatus',
+    'reviewDeck', 'igGrid', 'igBtnRecent', 'igBtnTop', 'inquiryForm', 'formStatus'
+  ];
+  const elementsById = new Map(idList.map((id) => [id, createNode('div', id)]));
+  for (const hiddenId of ['menuOverlay', 'adminPortalModal', 'adminEditorView', 'adminFooterBar']) {
+    elementsById.get(hiddenId).classList.add('hidden');
   }
-};
-globalThis.window = { innerHeight: 900, addEventListener() {} };
-globalThis.requestAnimationFrame = (fn) => fn();
-globalThis.document = {
-  createElement: (tag) => createNode(tag),
-  getElementById: (id) => elementsById.get(id) || null,
-  querySelectorAll: () => []
-};
-globalThis.fetch = async (relUrl) => {
-  const filePath = path.join(ROOT, relUrl);
-  return {
-    ok: true,
-    json: async () => JSON.parse(fs.readFileSync(filePath, 'utf8'))
+
+  const store = new Map();
+  const windowEvents = [];
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => {
+      store.set(k, String(v));
+    },
+    removeItem: (k) => {
+      store.delete(k);
+    }
   };
-};
+  globalThis.window = {
+    innerHeight: 900,
+    addEventListener(ev, fn) {
+      windowEvents.push({ ev, fn });
+    }
+  };
+  globalThis.requestAnimationFrame = (fn) => fn();
+  globalThis.document = {
+    createElement: (tag) => createNode(tag),
+    getElementById: (id) => elementsById.get(id) || null,
+    querySelectorAll: () => []
+  };
+  globalThis.fetch = async (relUrl) => ({
+    ok: true,
+    json: async () => readFixtureJson(relUrl)
+  });
 
-// Dynamically import production modules and execute full verification
+  return elementsById;
+}
+
+function assertCondition(cond, msg) {
+  if (!cond) {
+    throw new Error(msg);
+  }
+}
+
+function verifyFeaturedInteractions(stageEl, featured) {
+  const widths = featured.map((f) => f.width);
+  const ratio = Math.max(...widths) / Math.min(...widths);
+  assertCondition(featured.length === 8, `Expected 8 featured items, got ${featured.length}`);
+  assertCondition(ratio <= 1.2, `Width ratio ${ratio.toFixed(3)} exceeds 1.20 limit`);
+  assertCondition(new Set(featured.map((f) => f.img)).size === 8, 'Expected 8 distinct featured images');
+  assertCondition(new Set(featured.map((f) => f.delayMs + f.durMs)).size === 8, 'Expected 8 unique spiral landing times');
+
+  const frames = stageEl.querySelectorAll('.descend-frame');
+  assertCondition(frames.length === 8, `Expected 8 rendered DOM frames, got ${frames.length}`);
+  assertCondition(frames[0].classList.contains('is-revealed'), 'Top-row frame should be revealed');
+  assertCondition(!frames[6].classList.contains('is-revealed'), 'Off-screen bottom-row frame should wait until scrolled into view');
+
+  frames[0].dispatch('mouseenter');
+  assertCondition(stageEl.classList.contains('has-active-hover'), 'Missing sibling blur class has-active-hover');
+  assertCondition(frames[0].querySelector('.frame-hover-card').style.transform === 'scale(2)', 'Hovered frame did not enlarge to scale(2)');
+  const topMatch = frames[0].querySelector('.frame-push-wrap').style.transform.match(/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/);
+  assertCondition(Boolean(topMatch) && Number.parseFloat(topMatch[2]) > 0, 'Top-row hovered frame must nudge downward to stay below marquee');
+  assertCondition(frames[1].querySelector('.frame-push-wrap').style.transform !== 'translate3d(0, 0, 0)', 'Neighboring frame was not softly pushed away');
+
+  frames[0].dispatch('mouseleave');
+  assertCondition(!stageEl.classList.contains('has-active-hover'), 'Sibling blur did not clear on mouseleave');
+  return { count: frames.length, ratio };
+}
+
+function verifyAdminPortal(elementsById, galleryApi, initAdminPortal) {
+  initAdminPortal(galleryApi);
+  elementsById.get('adminHeartTrigger').dispatch('click');
+  assertCondition(!elementsById.get('adminPortalModal').classList.contains('hidden'), 'Heart trigger did not open Admin Portal');
+
+  elementsById.get('adminPassInput').value = 'badpass';
+  elementsById.get('adminUnlockBtn').dispatch('click');
+  assertCondition(elementsById.get('adminEditorView').classList.contains('hidden'), 'Invalid passcode unlocked Admin Portal');
+
+  elementsById.get('adminPassInput').value = 'katja';
+  elementsById.get('adminUnlockBtn').dispatch('click');
+  assertCondition(!elementsById.get('adminEditorView').classList.contains('hidden'), 'Valid passcode failed to unlock Admin Portal');
+  assertCondition(elementsById.get('adminSlotsGrid').children.length === 8, 'Admin Portal did not render 8 slots');
+
+  elementsById.get('adminSaveBtn').dispatch('click');
+  assertCondition(elementsById.get('adminSaveStatus').textContent.includes('Published'), 'Admin publish failed');
+
+  elementsById.get('adminResetBtn').dispatch('click');
+  assertCondition(elementsById.get('adminSaveStatus').textContent.includes('Reset'), 'Admin reset failed');
+}
+
+const elementsById = setupVirtualDom();
 const { createFeaturedGallery, loadInitialFeatured } = await import('../assets/js/featured-gallery.js');
 const { initReviewsDeck } = await import('../assets/js/reviews-deck.js');
 const { initInstagramFeed } = await import('../assets/js/instagram-feed.js');
 const { initAdminPortal } = await import('../assets/js/admin-portal.js');
 
 const featured = await loadInitialFeatured();
-if (featured.length !== 8) {
-  throw new Error(`Expected 8 featured items, got ${featured.length}`);
-}
-const widths = featured.map((f) => f.width);
-const ratio = Math.max(...widths) / Math.min(...widths);
-if (ratio > 1.2) {
-  throw new Error(`Width ratio ${ratio.toFixed(3)} exceeds 1.20 limit`);
-}
-if (new Set(featured.map((f) => f.img)).size !== 8) {
-  throw new Error('Expected 8 distinct featured images');
-}
-if (new Set(featured.map((f) => f.delayMs + f.durMs)).size !== 8) {
-  throw new Error('Expected 8 unique spiral landing times');
-}
-
 const stageEl = elementsById.get('featuredStage');
 const galleryApi = createFeaturedGallery(stageEl, featured);
-const frames = stageEl.querySelectorAll('.descend-frame');
-if (frames.length !== 8) {
-  throw new Error(`Expected 8 rendered DOM frames, got ${frames.length}`);
-}
+const featuredSummary = verifyFeaturedInteractions(stageEl, featured);
 
-// Entry-gated reveal check (rect.top=200, vh=900 -> threshold 846)
-if (!frames[0].classList.contains('is-revealed')) {
-  throw new Error('Top-row frame should be revealed');
-}
-if (frames[6].classList.contains('is-revealed')) {
-  throw new Error('Off-screen bottom-row frame should wait until scrolled into view');
-}
-
-// Hover 2x + downward containment clamp + neighbor push + sibling blur
-frames[0].dispatch('mouseenter');
-if (!stageEl.classList.contains('has-active-hover')) {
-  throw new Error('Missing sibling blur class has-active-hover');
-}
-if (frames[0].querySelector('.frame-hover-card').style.transform !== 'scale(2)') {
-  throw new Error('Hovered frame did not enlarge to scale(2)');
-}
-const topMatch = frames[0].querySelector('.frame-push-wrap').style.transform.match(/translate3d\(([-\d.]+)px,\s*([-\d.]+)px/);
-if (!topMatch || Number.parseFloat(topMatch[2]) <= 0) {
-  throw new Error('Top-row hovered frame must nudge downward to stay below marquee');
-}
-if (frames[1].querySelector('.frame-push-wrap').style.transform === 'translate3d(0, 0, 0)') {
-  throw new Error('Neighboring frame was not softly pushed away');
-}
-frames[0].dispatch('mouseleave');
-if (stageEl.classList.contains('has-active-hover')) {
-  throw new Error('Sibling blur did not clear on mouseleave');
-}
-
-// Reviews deck
 const deckEl = elementsById.get('reviewDeck');
 await initReviewsDeck(deckEl);
-if (deckEl.children.length !== 3) {
-  throw new Error('Expected 3 review cards');
-}
+assertCondition(deckEl.children.length === 3, 'Expected 3 review cards');
 
-// Instagram switcher
 const igGrid = elementsById.get('igGrid');
 initInstagramFeed(igGrid, elementsById.get('igBtnRecent'), elementsById.get('igBtnTop'));
-if (igGrid.children.length !== 5) {
-  throw new Error('Expected 5 Instagram tiles');
-}
+assertCondition(igGrid.children.length === 5, 'Expected 5 Instagram tiles');
 elementsById.get('igBtnTop').dispatch('click');
-if (!igGrid.children[0].querySelector('.ig-meta').textContent.includes('♥')) {
-  throw new Error('Instagram Top Liked toggle did not update tiles');
-}
+assertCondition(igGrid.children[0].querySelector('.ig-meta').textContent.includes('♥'), 'Instagram Top Liked toggle did not update tiles');
 
-// Admin Portal auth gate + publish + reset
-initAdminPortal(galleryApi);
-elementsById.get('adminHeartTrigger').dispatch('click');
-if (elementsById.get('adminPortalModal').classList.contains('hidden')) {
-  throw new Error('Heart trigger did not open Admin Portal');
-}
-elementsById.get('adminPassInput').value = 'badpass';
-elementsById.get('adminUnlockBtn').dispatch('click');
-if (!elementsById.get('adminEditorView').classList.contains('hidden')) {
-  throw new Error('Invalid passcode unlocked Admin Portal');
-}
-elementsById.get('adminPassInput').value = 'katja';
-elementsById.get('adminUnlockBtn').dispatch('click');
-if (elementsById.get('adminEditorView').classList.contains('hidden')) {
-  throw new Error('Valid passcode failed to unlock Admin Portal');
-}
-if (elementsById.get('adminSlotsGrid').children.length !== 8) {
-  throw new Error('Admin Portal did not render 8 slots');
-}
-elementsById.get('adminSaveBtn').dispatch('click');
-if (!elementsById.get('adminSaveStatus').textContent.includes('Published')) {
-  throw new Error('Admin publish failed');
-}
-elementsById.get('adminResetBtn').dispatch('click');
-if (!elementsById.get('adminSaveStatus').textContent.includes('Reset')) {
-  throw new Error('Admin reset failed');
-}
+verifyAdminPortal(elementsById, galleryApi, initAdminPortal);
 
 console.log('ALL KUHTEEUH IMAGERY SITE TESTS PASSED:', {
-  featuredSlots: frames.length,
-  widthRatio: Number(ratio.toFixed(3)),
+  featuredSlots: featuredSummary.count,
+  widthRatio: Number(featuredSummary.ratio.toFixed(3)),
   reviewsCards: deckEl.children.length,
   instagramTiles: igGrid.children.length,
   adminPortalVerified: true

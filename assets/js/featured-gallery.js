@@ -59,6 +59,37 @@ function buildFairyDustLayer() {
   return layer;
 }
 
+function buildFrameFront(item, idx) {
+  const front = createEl('div', 'frame-face-front frame-hover-card shadow-md relative');
+  front.dataset.cardIdx = String(idx);
+  front.appendChild(buildFairyDustLayer());
+
+  const imgWrap = createEl('div', 'relative w-full overflow-hidden');
+  imgWrap.style.aspectRatio = item.aspect;
+  const img = createEl('img', 'w-full h-full object-cover');
+  img.src = item.img;
+  img.alt = `${item.title} — ${item.venue}`;
+  img.loading = 'lazy';
+  imgWrap.appendChild(img);
+  front.appendChild(imgWrap);
+
+  const ribbon = createEl('div', 'location-ribbon');
+  ribbon.textContent = item.venue;
+  front.appendChild(ribbon);
+  return front;
+}
+
+function buildFrameBack(item) {
+  const back = createEl('div', 'frame-face-back shadow-md');
+  const mono = createEl('span', 'frame-face-back__mono font-editorial text-xl tracking-[0.25em]');
+  mono.textContent = 'KI';
+  const sub = createEl('span', 'frame-face-back__sub font-clean uppercase text-[8px] tracking-[0.3em] mt-1');
+  sub.textContent = `featured ${String(item.id).padStart(2, '0')}`;
+  back.appendChild(mono);
+  back.appendChild(sub);
+  return back;
+}
+
 function buildFrameElement(item, idx, onHover) {
   const signedSpin = item.dir === 'cw' ? -(item.spinDeg || 300) : (item.spinDeg || 300);
   const floatDur = (6.8 + (idx % 4) * 0.9).toFixed(1);
@@ -86,33 +117,8 @@ function buildFrameElement(item, idx, onHover) {
   floatWrap.style.setProperty('--fx', fx);
   floatWrap.style.setProperty('--fy', fy);
 
-  const front = createEl('div', 'frame-face-front frame-hover-card shadow-md relative');
-  front.dataset.cardIdx = String(idx);
-  front.appendChild(buildFairyDustLayer());
-
-  const imgWrap = createEl('div', 'relative w-full overflow-hidden');
-  imgWrap.style.aspectRatio = item.aspect;
-  const img = createEl('img', 'w-full h-full object-cover');
-  img.src = item.img;
-  img.alt = `${item.title} — ${item.venue}`;
-  img.loading = 'lazy';
-  imgWrap.appendChild(img);
-  front.appendChild(imgWrap);
-
-  const ribbon = createEl('div', 'location-ribbon');
-  ribbon.textContent = item.venue;
-  front.appendChild(ribbon);
-
-  const back = createEl('div', 'frame-face-back shadow-md');
-  const mono = createEl('span', 'frame-face-back__mono font-editorial text-xl tracking-[0.25em]');
-  mono.textContent = 'KI';
-  const sub = createEl('span', 'frame-face-back__sub font-clean uppercase text-[8px] tracking-[0.3em] mt-1');
-  sub.textContent = `featured ${String(item.id).padStart(2, '0')}`;
-  back.appendChild(mono);
-  back.appendChild(sub);
-
-  floatWrap.appendChild(front);
-  floatWrap.appendChild(back);
+  floatWrap.appendChild(buildFrameFront(item, idx));
+  floatWrap.appendChild(buildFrameBack(item));
   pushWrap.appendChild(floatWrap);
   figure.appendChild(pushWrap);
 
@@ -134,20 +140,21 @@ function computeCenters(items, stageW) {
   });
 }
 
+function clampAxis(coord, halfSpan, limit, pad) {
+  if (coord - halfSpan < pad) {
+    return halfSpan + pad - coord;
+  }
+  if (coord + halfSpan > limit - pad) {
+    return limit - pad - (coord + halfSpan);
+  }
+  return 0;
+}
+
 function clampNudge(center, stageW, stageH, pad) {
-  let nudgeX = 0;
-  let nudgeY = 0;
-  if (center.cx - center.w < pad) {
-    nudgeX = center.w + pad - center.cx;
-  } else if (center.cx + center.w > stageW - pad) {
-    nudgeX = stageW - pad - (center.cx + center.w);
-  }
-  if (center.cy - center.h < pad) {
-    nudgeY = center.h + pad - center.cy;
-  } else if (center.cy + center.h > stageH - pad) {
-    nudgeY = stageH - pad - (center.cy + center.h);
-  }
-  return { nudgeX, nudgeY };
+  return {
+    nudgeX: clampAxis(center.cx, center.w, stageW, pad),
+    nudgeY: clampAxis(center.cy, center.h, stageH, pad)
+  };
 }
 
 function computeNeighborPush(activeCenter, neighbor, stageW, stageH) {
@@ -167,7 +174,35 @@ function computeNeighborPush(activeCenter, neighbor, stageW, stageH) {
   return { px: clampedX, py: clampedY };
 }
 
-export async function loadInitialFeatured() {
+function updateFrameHoverState(el, idx, activeIdx, ctx) {
+  const pushWrap = el.querySelector('.frame-push-wrap');
+  const hoverCard = el.querySelector('.frame-hover-card');
+  if (!pushWrap || !hoverCard) {
+    return;
+  }
+  if (activeIdx === -1) {
+    el.classList.remove('is-hovered');
+    pushWrap.style.transform = 'translate3d(0, 0, 0)';
+    hoverCard.style.transform = 'scale(1)';
+    return;
+  }
+  if (idx === activeIdx) {
+    el.classList.add('is-hovered');
+    pushWrap.style.transform = `translate3d(${ctx.activeNudge.nudgeX.toFixed(1)}px, ${ctx.activeNudge.nudgeY.toFixed(1)}px, 0)`;
+    hoverCard.style.transform = 'scale(2)';
+    return;
+  }
+  el.classList.remove('is-hovered');
+  const activeCenter = {
+    x: ctx.centers[activeIdx].cx + ctx.activeNudge.nudgeX,
+    y: ctx.centers[activeIdx].cy + ctx.activeNudge.nudgeY
+  };
+  const { px, py } = computeNeighborPush(activeCenter, ctx.centers[idx], ctx.stageW, ctx.stageH);
+  pushWrap.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+  hoverCard.style.transform = 'scale(1)';
+}
+
+function readStoredFeatured() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
@@ -178,6 +213,14 @@ export async function loadInitialFeatured() {
     }
   } catch {
     // Ignore storage read restrictions
+  }
+  return null;
+}
+
+export async function loadInitialFeatured() {
+  const cached = readStoredFeatured();
+  if (cached) {
+    return cached;
   }
   try {
     if (typeof fetch === 'function') {
@@ -209,31 +252,8 @@ export function createFeaturedGallery(stageEl, initialItems) {
     const stageH = rect.height || 1120;
     const centers = computeCenters(items, stageW);
     const activeNudge = activeIdx === -1 ? { nudgeX: 0, nudgeY: 0 } : clampNudge(centers[activeIdx], stageW, stageH, 16);
-
-    frames.forEach((el, idx) => {
-      const pushWrap = el.querySelector('.frame-push-wrap');
-      const hoverCard = el.querySelector('.frame-hover-card');
-      if (!pushWrap || !hoverCard) {
-        return;
-      }
-      if (activeIdx === -1) {
-        el.classList.remove('is-hovered');
-        pushWrap.style.transform = 'translate3d(0, 0, 0)';
-        hoverCard.style.transform = 'scale(1)';
-        return;
-      }
-      if (idx === activeIdx) {
-        el.classList.add('is-hovered');
-        pushWrap.style.transform = `translate3d(${activeNudge.nudgeX.toFixed(1)}px, ${activeNudge.nudgeY.toFixed(1)}px, 0)`;
-        hoverCard.style.transform = 'scale(2)';
-      } else {
-        el.classList.remove('is-hovered');
-        const activeCenter = { x: centers[activeIdx].cx + activeNudge.nudgeX, y: centers[activeIdx].cy + activeNudge.nudgeY };
-        const { px, py } = computeNeighborPush(activeCenter, centers[idx], stageW, stageH);
-        pushWrap.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
-        hoverCard.style.transform = 'scale(1)';
-      }
-    });
+    const ctx = { centers, activeNudge, stageW, stageH };
+    frames.forEach((el, idx) => updateFrameHoverState(el, idx, activeIdx, ctx));
   }
 
   function updateScrollDescent() {

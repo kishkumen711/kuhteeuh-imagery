@@ -21,4 +21,4 @@ Run the architecture guardrail and automated DOM test suite before pushing:
 npm run check
 ```
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) and [AGENTS.md](./AGENTS.md) for strict repository organization rules and scaling guidelines.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for folder layout and scaling rules, and [AGENTS.md](./AGENTS.md) for the universal AI coding agent protocol and Codacy guardrails (bridged automatically for Claude Code via [CLAUDE.md](./CLAUDE.md), GitHub Copilot via [.github/copilot-instructions.md](./.github/copilot-instructions.md), and Cursor via [.cursor/rules/codacy-guardrails.mdc](./.cursor/rules/codacy-guardrails.mdc)).
