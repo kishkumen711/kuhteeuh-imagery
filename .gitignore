@@ -1,0 +1,29 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Never commit RAW camera originals or local scratch exports
+raw/
+RAW/
+*.ARW
+*.CR2
+*.CR3
+*.NEF
+*.DNG
+*.PSD
+*.TIF
+*.TIFF
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log

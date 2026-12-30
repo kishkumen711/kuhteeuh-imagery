@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Shared Components: 3D Review Deck, Split Inquiry Form,
+   Artist Info, Instagram Footer & Studio Admin Portal Modal
+   ========================================================================== */
+
+/* 3D Stacked Review Deck */
+.reviews-section {
+  background: var(--color-ivory);
+}
+
+.section-eyebrow {
+  color: var(--color-lavender);
+}
+
+.section-heading {
+  color: var(--color-burgundy);
+}
+
+.section-body {
+  color: var(--color-plum);
+}
+
+.review-deck {
+  perspective: 1100px;
+  position: relative;
+  height: 350px;
+}
+
+.review-card {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.65s var(--ease-editorial), opacity 0.5s ease;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.review-card__inner {
+  background: var(--color-ivory);
+}
+
+.review-card__footer {
+  border-color: rgba(168, 152, 172, 0.3);
+}
+
+.review-card__couple {
+  color: var(--color-burgundy);
+}
+
+.review-card__index {
+  color: var(--color-lavender);
+}
+
+/* KT Merry 50/50 Split Contact Form */
+.inquire-section,
+.info-section {
+  background: var(--color-ivory);
+  border-color: rgba(168, 152, 172, 0.32);
+}
+
+.editorial-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-lavender);
+  padding: 10px 0;
+  font-size: 13px;
+  color: var(--color-plum);
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+
+.editorial-input:focus {
+  border-bottom-color: var(--color-burgundy);
+}
+
+.editorial-input::placeholder {
+  color: var(--color-placeholder);
+  font-style: italic;
+  font-family: var(--font-editorial);
+}
+
+.editorial-textarea {
+  background: var(--color-blush-tint);
+  border-color: var(--color-lavender);
+  color: var(--color-plum);
+}
+
+.btn-primary {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+}
+
+.btn-outline {
+  border-color: var(--color-lavender);
+  color: var(--color-burgundy);
+  background: var(--color-ivory);
+}
+
+/* Footer & Auto-Synced Instagram Feed */
+.site-footer {
+  background: var(--color-ivory-soft);
+  border-color: var(--color-lavender-rule);
+  color: var(--color-plum);
+}
+
+.footer-rule {
+  border-color: rgba(168, 152, 172, 0.3);
+}
+
+.ig-badge {
+  border-color: var(--color-lavender);
+}
+
+.ig-tile .ig-meta {
+  opacity: 0;
+  background: var(--color-burgundy-hover);
+  color: var(--color-ivory);
+  transition: opacity 0.3s ease;
+}
+
+.ig-tile:hover .ig-meta {
+  opacity: 1;
+}
+
+/* Admin Portal Modal */
+.admin-modal {
+  background: var(--color-plum-backdrop);
+  backdrop-filter: blur(8px);
+}
+
+.admin-modal__dialog {
+  background: var(--color-ivory);
+  border-color: var(--color-lavender);
+  color: var(--color-plum);
+}
+
+.admin-modal__bar {
+  background: var(--color-ivory-soft);
+  border-color: var(--color-lavender-rule);
+}
+
+.admin-slot-card {
+  border-color: rgba(168, 152, 172, 0.45);
+  background: #ffffff;
+}
+
+.admin-slot-thumb {
+  border-color: var(--color-lavender);
+}
+
+.admin-slot-dir {
+  border-color: var(--color-blush);
+  color: var(--color-plum);
+}

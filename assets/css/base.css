@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Base Layout, Typography, Hero, Marquee & Global Chrome
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-plum);
+  font-family: var(--font-clean);
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-clean {
+  font-family: var(--font-clean);
+}
+
+/* Preloader */
+.site-loader {
+  background: var(--color-ivory);
+}
+
+.site-loader__count,
+.site-loader__badge {
+  color: var(--color-burgundy);
+}
+
+.site-loader__badge {
+  border-color: var(--color-lavender);
+}
+
+.site-loader__label,
+.site-loader__pct {
+  color: var(--color-lavender);
+}
+
+/* Menu Overlay */
+.menu-overlay {
+  background: rgba(253, 251, 242, 0.97);
+  backdrop-filter: blur(10px);
+  color: var(--color-plum);
+}
+
+.menu-overlay__close,
+.menu-overlay__nav {
+  color: var(--color-burgundy);
+}
+
+.menu-overlay__eyebrow,
+.menu-overlay__email {
+  color: var(--color-lavender);
+}
+
+/* Hero Section */
+.hero-section {
+  background: var(--color-plum);
+}
+
+.hero-scrim--desktop {
+  background: linear-gradient(
+    to bottom,
+    rgba(62, 53, 67, 0.42) 0%,
+    rgba(62, 53, 67, 0.12) 45%,
+    rgba(62, 53, 67, 0.58) 100%
+  );
+}
+
+.hero-scrim--mobile {
+  background: linear-gradient(
+    to bottom,
+    rgba(62, 53, 67, 0.38) 0%,
+    rgba(62, 53, 67, 0) 35%,
+    rgba(62, 53, 67, 0.45) 100%
+  );
+}
+
+.hero-link,
+.hero-copy {
+  color: var(--color-ivory);
+}
+
+.hero-link--inquire {
+  border-color: rgba(253, 251, 242, 0.65);
+}
+
+.hero-scroll-cue {
+  color: var(--color-blush);
+}
+
+.admin-heart-trigger {
+  color: var(--color-ivory);
+  background: rgba(62, 53, 67, 0.24);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.ken-burns {
+  animation: kenBurnsSlow 22s ease-out forwards;
+}
+
+/* Seamless Dual-Track Infinite Location Marquee (Golden Veil Burgundy) */
+.marquee-bar {
+  background: var(--color-burgundy);
+  color: var(--color-ivory);
+  border-color: rgba(253, 251, 242, 0.2);
+}
+
+.marquee-dot {
+  color: var(--color-blush);
+}
+
+.marquee-shell {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  width: 100%;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 100%;
+  justify-content: space-around;
+  animation: infiniteMarquee 22s linear infinite;
+  will-change: transform;
+}
+
+@keyframes infiniteMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .marquee-group {
+    animation: none;
+  }
+}

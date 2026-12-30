@@ -1,0 +1,12 @@
+{
+  "name": "kuhteeuh-imagery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Luxury fine-art Northern California wedding photography portfolio for Kuhteeuh Imagery.",
+  "scripts": {
+    "lint:arch": "node scripts/lint-architecture.mjs",
+    "test": "node scripts/test-site.mjs",
+    "check": "node scripts/lint-architecture.mjs && node scripts/test-site.mjs"
+  }
+}

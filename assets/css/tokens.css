@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Kuhteeuh Imagery — Design Tokens (Single Source of Truth)
+   Golden Veil Palette + Editorial Typography
+   ========================================================================== */
+
+:root {
+  /* Brand Palette */
+  --color-ivory: #fdfbf2;
+  --color-ivory-soft: #f6f2e9;
+  --color-burgundy: #6b3e44;
+  --color-burgundy-overlay: rgba(107, 62, 68, 0.88);
+  --color-burgundy-hover: rgba(107, 62, 68, 0.68);
+  --color-plum: #3e3543;
+  --color-plum-backdrop: rgba(62, 53, 67, 0.72);
+  --color-blush: #d4b3b8;
+  --color-blush-tint: rgba(212, 179, 184, 0.12);
+  --color-lavender: #a898ac;
+  --color-lavender-rule: rgba(168, 152, 172, 0.35);
+  --color-placeholder: #9b8ca0;
+  --color-fairy-core: #fff7e2;
+
+  /* Typography */
+  --font-editorial: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-clean: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}

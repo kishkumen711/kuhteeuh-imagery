@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Kuhteeuh Imagery — Northern California luxury wedding &amp; fine art photographer serving Napa Valley, Sonoma, San Francisco Bay Area, and destinations." />
+  <title>Kuhteeuh Imagery — Northern California Wedding &amp; Fine Art Photographer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/featured-gallery.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+</head>
+<body class="antialiased">
+
+  <!-- Edge-Aligned Rolling Counter Preloader -->
+  <div id="siteLoader" class="site-loader fixed inset-0 z-50 flex items-center justify-between px-8 sm:px-16 transition-opacity duration-500">
+    <span id="loaderCount" class="site-loader__count font-editorial text-4xl sm:text-6xl tabular-nums">00</span>
+    <div class="flex flex-col items-center gap-2">
+      <div class="site-loader__badge w-16 h-16 rounded-full border flex items-center justify-center font-editorial text-lg tracking-[0.2em]">KI</div>
+      <span class="site-loader__label font-clean uppercase text-[9px] tracking-[0.34em]">kuhteeuh imagery</span>
+    </div>
+    <span class="site-loader__pct font-editorial text-4xl sm:text-6xl">%</span>
+  </div>
+
+  <!-- Full-Screen Editorial Menu Overlay -->
+  <div id="menuOverlay" class="menu-overlay hidden fixed inset-0 z-40 flex flex-col items-center justify-center p-8 text-center">
+    <button type="button" id="closeMenuBtn" class="menu-overlay__close absolute top-6 right-6 text-[10px] font-clean uppercase tracking-[0.28em] cursor-pointer">close ✕</button>
+    <div class="menu-overlay__eyebrow text-[10px] font-clean uppercase tracking-[0.32em] mb-6">kuhteeuh imagery</div>
+    <nav class="menu-overlay__nav flex flex-col gap-5 font-editorial lowercase text-3xl tracking-[0.12em]" aria-label="Primary navigation">
+      <a href="#gallery-section" class="menu-link hover:opacity-65">curated moments</a>
+      <a href="#reviews-section" class="menu-link hover:opacity-65">kind words</a>
+      <a href="#inquire-section" class="menu-link hover:opacity-65">inquire</a>
+      <a href="#info-section" class="menu-link hover:opacity-65">about &amp; info</a>
+    </nav>
+    <p class="menu-overlay__email mt-10 text-[10px] font-clean uppercase tracking-[0.24em]">hello@kuhteeuhimagery.com</p>
+  </div>
+
+  <!-- Discreet Studio Admin Portal Modal (opened by bottom-right heart on hero photo) -->
+  <div id="adminPortalModal" class="admin-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="adminPortalTitle">
+    <div class="admin-modal__dialog w-full max-w-4xl max-h-[88vh] flex flex-col rounded-lg shadow-2xl border overflow-hidden">
+      <div class="admin-modal__bar px-6 py-4 border-b flex items-center justify-between">
+        <div>
+          <div class="section-eyebrow text-[10px] font-clean uppercase tracking-[0.3em]">studio backend portal</div>
+          <h2 id="adminPortalTitle" class="section-heading font-editorial lowercase text-xl tracking-[0.1em]">manage featured images (8 slots)</h2>
+        </div>
+        <button type="button" id="closeAdminBtn" class="section-heading text-xs font-clean uppercase tracking-[0.24em] cursor-pointer hover:opacity-70">close ✕</button>
+      </div>
+
+      <div id="adminAuthView" class="p-8 text-center space-y-5">
+        <p class="section-body font-editorial text-lg">enter studio passcode to edit featured images</p>
+        <div class="max-w-xs mx-auto flex flex-col gap-3">
+          <input id="adminPassInput" type="password" placeholder="passcode (demo: katja)" class="editorial-input text-center" autocomplete="off" />
+          <div class="flex gap-2 justify-center pt-2">
+            <button type="button" id="adminUnlockBtn" class="btn-primary px-6 py-2.5 text-[11px] uppercase tracking-[0.26em] cursor-pointer">enter portal</button>
+            <button type="button" id="adminDemoBtn" class="btn-outline px-4 py-2.5 text-[11px] uppercase tracking-[0.22em] border cursor-pointer">demo unlock</button>
+          </div>
+          <p id="adminAuthErr" class="section-heading text-xs h-4"></p>
+        </div>
+      </div>
+
+      <div id="adminEditorView" class="hidden flex-1 overflow-y-auto p-6 space-y-4">
+        <div id="adminSlotsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div id="adminFooterBar" class="admin-modal__bar hidden px-6 py-3.5 border-t flex flex-wrap items-center justify-between gap-3">
+        <button type="button" id="adminResetBtn" class="section-body text-[11px] uppercase tracking-[0.22em] underline underline-offset-4 cursor-pointer">reset defaults</button>
+        <div class="flex items-center gap-3">
+          <span id="adminSaveStatus" class="section-heading text-xs"></span>
+          <button type="button" id="adminSaveBtn" class="btn-primary px-6 py-2 text-[11px] uppercase tracking-[0.26em] cursor-pointer">save &amp; publish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO: Desktop Atelier Ivory + Mobile Golden Veil + Burgundy Infinite Marquee -->
+  <section id="top" class="hero-section relative w-full min-h-screen overflow-hidden flex flex-col justify-between">
+    <div class="absolute inset-0">
+      <picture>
+        <source media="(min-width: 768px)" srcset="assets/images/hero/twilight-desktop.webp" type="image/webp" />
+        <img src="assets/images/hero/twilight-mobile.webp" alt="Lacy and Laythan embracing at twilight on the balcony at Sequoia Mansion" fetchpriority="high" class="w-full h-full object-cover ken-burns" />
+      </picture>
+      <div class="hero-scrim--desktop hidden md:block absolute inset-0"></div>
+      <div class="hero-scrim--mobile md:hidden absolute inset-0"></div>
+    </div>
+
+    <header class="w-full px-5 py-4 md:px-12 md:py-7 flex items-center justify-between relative z-20 font-clean">
+      <button type="button" id="openMenuBtn" class="hero-link text-[10px] uppercase tracking-[0.3em] cursor-pointer hover:opacity-75">menu</button>
+      <a href="#top" class="hero-link font-editorial lowercase text-sm md:text-lg tracking-[0.2em] md:tracking-[0.32em]">kuhteeuh imagery</a>
+      <a href="#inquire-section" class="hero-link hero-link--inquire text-[10px] uppercase tracking-[0.3em] border-b pb-0.5 hover:opacity-75">inquire</a>
+    </header>
+
+    <!-- Desktop Hero Copy (Atelier Ivory) -->
+    <div class="hero-copy hidden md:block relative z-10 px-14 my-auto font-editorial lowercase font-normal leading-none select-none">
+      <div class="text-6xl lg:text-7xl tracking-[0.06em]">weddings</div>
+      <div class="text-6xl lg:text-7xl pl-28 italic opacity-95">that never</div>
+      <div class="text-6xl lg:text-7xl pl-12 tracking-[0.08em]">fade</div>
+    </div>
+
+    <!-- Mobile Hero Copy (Golden Veil) -->
+    <div class="md:hidden relative z-10 px-5 pb-4 mt-auto flex items-end justify-between">
+      <h1 class="hero-copy font-editorial lowercase text-xl tracking-[0.14em]">fine art wedding photography</h1>
+      <a href="#gallery-section" class="hero-scroll-cue text-[10px] font-clean uppercase tracking-[0.26em] mr-7">scroll ↓</a>
+    </div>
+
+    <!-- Discreet Admin Portal Heart Trigger -->
+    <button type="button" id="adminHeartTrigger" aria-label="Open Studio Admin Portal" title="Studio Portal"
+            class="admin-heart-trigger absolute right-4 bottom-14 z-30 w-7 h-7 flex items-center justify-center rounded-full opacity-55 hover:opacity-100 hover:scale-110 transition-all cursor-pointer">
+      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-current" aria-hidden="true">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+    </button>
+
+    <!-- Seamless Never-Stopping Location Marquee -->
+    <div class="marquee-bar relative z-20 py-3 border-t marquee-shell font-clean text-[10px] uppercase tracking-[0.3em]">
+      <div class="marquee-group">
+        <span class="mx-5 shrink-0">napa valley</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">sonoma county</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">san francisco bay area</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">sacramento valley</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">carmel-by-the-sea</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">big sur</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">lake tahoe</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">destination</span><span class="marquee-dot shrink-0">·</span>
+      </div>
+      <div class="marquee-group" aria-hidden="true">
+        <span class="mx-5 shrink-0">napa valley</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">sonoma county</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">san francisco bay area</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">sacramento valley</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">carmel-by-the-sea</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">big sur</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">lake tahoe</span><span class="marquee-dot shrink-0">·</span>
+        <span class="mx-5 shrink-0">destination</span><span class="marquee-dot shrink-0">·</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED IMAGES: Desktop 3-2-3 Descending Spiral + Mobile Golden Veil -->
+  <section id="gallery-section" class="gallery-section px-5 py-14 md:px-10 md:pt-32 md:pb-24 max-w-7xl mx-auto overflow-visible">
+    <div class="hidden md:block">
+      <div id="featuredStage" class="featured-stage"></div>
+      <div class="curated-divider flex items-center justify-center border-y py-3.5 mt-14 font-editorial italic lowercase text-lg tracking-[0.32em]">
+        <span>curated moments</span>
+      </div>
+    </div>
+
+    <div class="md:hidden grid grid-cols-1 gap-8">
+      <div class="editorial-photo mobile-gallery-card mobile-gallery-card--portrait relative overflow-hidden border">
+        <img src="assets/images/featured/03-signature-mocktails.webp" alt="Signature wedding mocktails at cocktail hour" loading="lazy" class="w-full h-full object-cover" />
+        <div class="photo-caption absolute bottom-3 left-3 text-[10px] font-clean uppercase tracking-[0.22em] px-2.5 py-1">sequoia mansion · cocktail hour</div>
+      </div>
+      <div class="editorial-photo mobile-gallery-card mobile-gallery-card--portrait relative overflow-hidden border">
+        <img src="assets/images/featured/05-twilight-balcony.webp" alt="Bride and groom kissing on twilight balcony" loading="lazy" class="w-full h-full object-cover" />
+        <div class="photo-caption absolute bottom-3 left-3 text-[10px] font-clean uppercase tracking-[0.22em] px-2.5 py-1">placerville · twilight</div>
+      </div>
+      <div class="editorial-photo mobile-gallery-card mobile-gallery-card--landscape relative overflow-hidden border">
+        <img src="assets/images/gallery/first-dance.webp" alt="First dance beneath glowing string lights" loading="lazy" class="w-full h-full object-cover" />
+        <div class="photo-caption absolute bottom-3 left-3 text-[10px] font-clean uppercase tracking-[0.22em] px-2.5 py-1">sequoia mansion · first dance</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3D STACKED REVIEWS -->
+  <section id="reviews-section" class="reviews-section px-5 py-16 md:px-12 md:py-24 text-center">
+    <div class="section-eyebrow text-[10px] font-clean uppercase tracking-[0.34em] mb-2">kind words</div>
+    <div class="section-body text-[11px] font-clean mb-10 opacity-70">tap or click top card to peel</div>
+    <div id="reviewDeck" class="max-w-xl mx-auto review-deck"></div>
+  </section>
+
+  <!-- KT MERRY 50/50 SPLIT CONTACT FORM -->
+  <section id="inquire-section" class="inquire-section grid grid-cols-1 md:grid-cols-12 border-t">
+    <div class="h-72 md:h-auto md:col-span-5 md:min-h-[560px] relative overflow-hidden">
+      <img src="assets/images/featured/05-twilight-balcony.webp" alt="Sequoia Mansion twilight ceremony embrace" loading="lazy" class="w-full h-full object-cover" />
+    </div>
+    <div class="px-6 py-12 md:col-span-7 md:px-16 md:py-16 flex flex-col justify-center">
+      <div class="section-eyebrow text-[10px] font-clean uppercase tracking-[0.32em] mb-2">private inquiry</div>
+      <h2 class="section-heading font-editorial lowercase text-2xl md:text-3xl leading-snug mb-8">tell us about your celebration.</h2>
+      <form id="inquiryForm" class="space-y-5 font-clean">
+        <input type="text" name="names" required placeholder="your name (and fiancé's name)*" class="editorial-input" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+          <input type="email" name="email" required placeholder="email*" class="editorial-input" />
+          <input type="text" name="instagram" placeholder="instagram handle" class="editorial-input" />
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+          <input type="text" name="date" required placeholder="wedding / shoot date" class="editorial-input" />
+          <input type="text" name="location" required placeholder="wedding / shoot location" class="editorial-input" />
+        </div>
+        <input type="text" name="planner" placeholder="name of planner (if applicable)" class="editorial-input" />
+        <textarea name="vision" rows="3" placeholder="share your vision, venue, and atmosphere..."
+                  class="editorial-textarea w-full p-3.5 text-xs rounded-sm border outline-none"></textarea>
+        <div class="flex items-center justify-between pt-2">
+          <p id="formStatus" class="section-heading text-xs" aria-live="polite"></p>
+          <button type="submit" class="btn-primary px-7 py-3 text-[11px] uppercase tracking-[0.28em] cursor-pointer hover:opacity-90">submit inquiry</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- EDITORIAL ARTIST INFO -->
+  <section id="info-section" class="info-section px-6 py-12 md:px-14 md:py-16 border-t">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
+      <div class="md:col-span-5">
+        <div class="section-eyebrow text-[10px] font-clean uppercase tracking-[0.28em] mb-2">the artist · northern california</div>
+        <h3 class="section-heading font-editorial lowercase text-2xl md:text-3xl leading-snug">seen through a dreamer's lens</h3>
+      </div>
+      <div class="md:col-span-7">
+        <p class="section-body font-editorial text-base leading-relaxed mb-3">
+          kuhteeuh (katja) documents luxury weddings across napa valley, san francisco, and destination venues on a sony prime system—delivering 48-hour sneak peeks and heirloom digital galleries.
+        </p>
+        <span class="section-heading font-clean uppercase text-[10px] tracking-[0.24em]">solano county · napa valley · destination</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER WITH AUTO-SYNCED INSTAGRAM FEED -->
+  <footer class="site-footer px-6 pt-10 pb-8 md:px-14 md:pt-16 md:pb-10 border-t font-clean">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <a href="https://www.instagram.com/bykuhteeuh.imagery" target="_blank" rel="noopener noreferrer"
+             class="section-heading text-[10px] uppercase tracking-[0.26em] hover:opacity-70">@bykuhteeuh.imagery</a>
+          <span class="ig-badge text-[9px] uppercase tracking-[0.18em] px-2 py-0.5 rounded-full border">auto-sync live</span>
+        </div>
+        <div class="inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.22em]">
+          <button type="button" id="igBtnRecent" class="section-heading cursor-pointer underline underline-offset-4 font-semibold">most recent</button>
+          <span class="section-eyebrow">·</span>
+          <button type="button" id="igBtnTop" class="section-heading cursor-pointer opacity-60 hover:opacity-100">top liked</button>
+        </div>
+      </div>
+
+      <div id="igGrid" class="grid grid-cols-3 md:grid-cols-5 gap-1.5 md:gap-2.5 mb-10"></div>
+
+      <div class="footer-rule grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 pb-6 border-b">
+        <div class="md:col-span-5">
+          <div class="section-heading font-editorial lowercase text-xl tracking-[0.26em] mb-2">kuhteeuh imagery</div>
+          <a href="mailto:hello@kuhteeuhimagery.com" class="text-[11px] opacity-80 hover:opacity-100">hello@kuhteeuhimagery.com</a>
+        </div>
+        <div class="md:col-span-4 flex gap-10 md:gap-12 text-[10px] uppercase tracking-[0.24em]">
+          <div class="flex flex-col gap-2">
+            <a href="#top" class="hover:opacity-65">home</a>
+            <a href="#gallery-section" class="hover:opacity-65">curated</a>
+            <a href="#reviews-section" class="hover:opacity-65">reviews</a>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="#inquire-section" class="hover:opacity-65">inquire</a>
+            <a href="#info-section" class="hover:opacity-65">about</a>
+            <a href="https://www.instagram.com/bykuhteeuh.imagery" target="_blank" rel="noopener noreferrer" class="hover:opacity-65">instagram</a>
+          </div>
+        </div>
+        <div class="md:col-span-3 flex flex-col justify-between md:items-end">
+          <a href="#top" class="section-heading text-[10px] uppercase tracking-[0.26em] hover:opacity-65">↑ back to top</a>
+        </div>
+      </div>
+
+      <div class="pt-4 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] opacity-65">
+        <span>northern california weddings</span>
+        <span>kuhteeuh imagery © 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
